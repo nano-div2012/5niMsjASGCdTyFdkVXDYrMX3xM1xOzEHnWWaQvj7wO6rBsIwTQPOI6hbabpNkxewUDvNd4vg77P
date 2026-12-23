@@ -1,11 +1,1869 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Celengan v20</title>
+<style>
+  :root {
+    --bg: #e2e8f2;
+    --surface: #e2e8f2;
+    --light: #ffffff;
+    --dark: #b5c0d4;
+    --text: #273043;
+    --text-soft: #6b768e;
+    --accent: #3b75f0;
+    --accent-2: #15a16d;
+    --good: #15a16d;
+    --bad: #d94343;
+    --warn: #d48210;
+    --fire-1: #ff9f43;
+    --fire-2: #ff5e3a;
+    --fire-3: #ff2e63;
+    --radius: 22px;
+    --border-ink: transparent;
+    --shadow-out: 9px 9px 18px var(--dark), -9px -9px 18px var(--light);
+    --shadow-in: inset 5px 5px 10px var(--dark), inset -5px -5px 10px var(--light);
+    --shadow-soft: 5px 5px 10px var(--dark), -5px -5px 10px var(--light);
+    --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body[data-theme="gelap"] {
+    --bg: #161a23;
+    --surface: #161a23;
+    --light: #232a38;
+    --dark: #080a0f;
+    --text: #eef2fa;
+    --text-soft: #8c98b0;
+    --accent: #4d8cff;
+    --accent-2: #25c08b;
+    --good: #25c08b;
+    --bad: #ff6b6b;
+    --warn: #f0a13a;
+    --shadow-out: 9px 9px 18px var(--dark), -8px -8px 16px var(--light);
+    --shadow-in: inset 5px 5px 10px var(--dark), inset -4px -4px 9px var(--light);
+    --shadow-soft: 5px 5px 10px var(--dark), -4px -4px 9px var(--light);
+  }
+  /* Gaya Komik */
+  body[data-style="komik"] {
+    --border-ink: #0d111c;
+    --radius: 6px;
+    --shadow-out: 6px 6px 0 #0d111c;
+    --shadow-in: inset 2px 2px 0 rgba(0,0,0,0.16);
+    --shadow-soft: 3px 3px 0 #0d111c;
+  }
+  body[data-theme="gelap"][data-style="komik"] {
+    --border-ink: #000;
+    --shadow-out: 6px 6px 0 #000, 0 0 0 2px #3a4560;
+    --shadow-soft: 3px 3px 0 #000, 0 0 0 2px #3a4560;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.45;
+    overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.2s ease;
+  }
+  body[data-style="komik"] {
+    background-image: radial-gradient(rgba(13,17,28,0.18) 1.6px, transparent 1.6px);
+    background-size: 9px 9px;
+  }
+  body[data-theme="gelap"][data-style="komik"] {
+    background-image: radial-gradient(rgba(255,255,255,0.15) 1.6px, transparent 1.6px);
+  }
+  body[data-style="komik"] h1,
+  body[data-style="komik"] .card h2,
+  body[data-style="komik"] .auth-title {
+    text-transform: uppercase; letter-spacing: 0.02em; font-weight: 900;
+  }
+  body[data-style="komik"] .card { border-width: 3px !important; }
+  body[data-style="komik"] .btn-primary,
+  body[data-style="komik"] .btn-soft,
+  body[data-style="komik"] .quick-amt,
+  body[data-style="komik"] .target-chip { border-width: 3px !important; font-weight: 900; }
+  .hidden { display: none !important; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+
+  /* Stagger cepat */
+  .stagger-item { opacity: 0; }
+  .tab-panel.active .stagger-item { animation: cascadeIn 0.28s var(--ease-out) forwards; }
+  @keyframes cascadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* INLINE ALERT */
+  .inline-alert {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 14px; margin: 0; max-height: 0; opacity: 0; overflow: hidden;
+    border-radius: 15px;
+    background: var(--surface);
+    box-shadow: var(--shadow-in), 0 0 0 1.5px rgba(217,67,67,0.45);
+    border: 2px solid var(--border-ink);
+    transition: max-height 0.2s ease, margin 0.2s ease, padding 0.2s ease, opacity 0.16s ease;
+  }
+  .inline-alert.show { max-height: 70px; padding: 11px 14px; margin: 0 0 12px; opacity: 1; }
+  .inline-alert.good { box-shadow: var(--shadow-in), 0 0 0 1.5px rgba(21,161,109,0.45); }
+  .inline-alert .icon {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bad); color: #fff; font-weight: 800; font-size: 14px;
+  }
+  .inline-alert.good .icon { background: var(--good); }
+  .inline-alert .msg { font-size: 13px; font-weight: 700; color: var(--bad); }
+  .inline-alert.good .msg { color: var(--good); }
+
+  /* AUTH */
+  #authScreen {
+    min-height: 100vh; padding: 24px 16px;
+    display: flex; flex-direction: column; justify-content: center;
+    max-width: 440px; margin: 0 auto;
+  }
+  .auth-logo {
+    width: 76px; height: 76px; border-radius: 26px;
+    background: var(--surface);
+    box-shadow: var(--shadow-out);
+    border: 2px solid var(--border-ink);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px; color: var(--accent);
+  }
+  .auth-logo svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .auth-title { text-align: center; font-size: 23px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+  .auth-sub { text-align: center; color: var(--text-soft); font-size: 13px; margin: 4px 0 18px; }
+
+  .auth-card {
+    background: var(--surface); border-radius: 24px; padding: 20px 16px;
+    box-shadow: var(--shadow-out); border: 2px solid var(--border-ink);
+  }
+  .auth-tabs {
+    display: flex; gap: 6px; margin-bottom: 14px; padding: 5px;
+    border-radius: 16px; box-shadow: var(--shadow-in); border: 1.5px solid var(--border-ink);
+  }
+  .auth-tab {
+    flex: 1; padding: 10px; border-radius: 12px; background: transparent;
+    font-size: 14px; font-weight: 700; color: var(--text-soft);
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .auth-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-soft); }
+
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12px; color: var(--text-soft); margin-bottom: 5px; font-weight: 600; }
+  .input {
+    width: 100%; background: var(--surface); border: 2px solid var(--border-ink); color: var(--text);
+    padding: 12px 14px; border-radius: 15px; font-size: 16px; font-weight: 600;
+    outline: none; box-shadow: var(--shadow-in); font-variant-numeric: tabular-nums;
+  }
+  .input::placeholder { color: var(--text-soft); opacity: 0.75; font-weight: 500; }
+  .input:focus { box-shadow: var(--shadow-in), 0 0 0 2px var(--accent); }
+  .input.error { box-shadow: var(--shadow-in), 0 0 0 2px var(--bad); }
+
+  .pw-wrap { position: relative; }
+  .pw-toggle {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: transparent; color: var(--text-soft); padding: 8px; font-size: 12px; font-weight: 700;
+  }
+  .pw-meter { margin-top: 8px; display: flex; gap: 5px; }
+  .pw-meter span { flex: 1; height: 5px; border-radius: 3px; background: var(--surface); box-shadow: var(--shadow-in); }
+  .pw-meter span.on-1 { background: var(--bad); box-shadow: none; }
+  .pw-meter span.on-2 { background: var(--warn); box-shadow: none; }
+  .pw-meter span.on-3 { background: var(--good); box-shadow: none; }
+  .pw-req { font-size: 11.5px; color: var(--text-soft); margin-top: 6px; line-height: 1.5; }
+  .pw-req .ok { color: var(--good); font-weight: 700; }
+  .pw-req .no { color: var(--bad); font-weight: 700; }
+
+  .btn-primary {
+    width: 100%; background: var(--accent); color: #fff;
+    padding: 13px; border-radius: 15px; font-size: 15px; font-weight: 800;
+    box-shadow: var(--shadow-soft); border: 2px solid var(--border-ink);
+  }
+  .btn-primary:active { transform: translateY(2px); box-shadow: var(--shadow-in); }
+  .btn-soft {
+    width: 100%; background: var(--surface); color: var(--text);
+    padding: 12px; border-radius: 15px; font-size: 14px; font-weight: 700;
+    box-shadow: var(--shadow-soft); border: 2px solid var(--border-ink);
+  }
+  .btn-soft:active { box-shadow: var(--shadow-in); transform: translateY(2px); }
+  .btn-danger { color: var(--bad); }
+  .auth-switch { text-align: center; margin-top: 14px; font-size: 13.5px; color: var(--text-soft); }
+  .auth-switch button { background: transparent; color: var(--accent); font-weight: 700; font-size: 13.5px; padding: 4px; }
+
+  /* MAIN APP */
+  #appScreen { padding: 14px 12px 124px; max-width: 540px; margin: 0 auto; min-height: 100vh; }
+  header { margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  h1 { font-size: 21px; margin: 0; letter-spacing: -0.02em; }
+  .sub { color: var(--text-soft); font-size: 12.5px; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .help-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--surface); color: var(--text-soft);
+    box-shadow: var(--shadow-soft); font-weight: 800; font-size: 15px;
+    border: 2px solid var(--border-ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .help-btn:active { box-shadow: var(--shadow-in); }
+  .user-chip {
+    display: flex; align-items: center; gap: 6px; padding: 7px 12px;
+    border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-soft);
+    border: 2px solid var(--border-ink); font-size: 12px; font-weight: 700;
+  }
+  .user-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+  .user-chip.owner .dot { background: var(--accent); }
+
+  .card {
+    background: var(--surface); border-radius: var(--radius); padding: 17px;
+    margin-bottom: 16px; box-shadow: var(--shadow-out);
+    border: 2px solid var(--border-ink);
+  }
+  .card h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-soft); margin: 0 0 10px; font-weight: 800; }
+
+  .balance-wrap { text-align: center; padding: 4px 0 8px; }
+  .balance-label { color: var(--text-soft); font-size: 12px; font-weight: 600; }
+  .balance { font-size: 35px; font-weight: 800; letter-spacing: -0.03em; margin: 5px 0; font-variant-numeric: tabular-nums; }
+  .balance.bump { animation: bumpNum 0.35s ease; }
+  @keyframes bumpNum { 0% { transform: scale(1); } 45% { transform: scale(1.09); color: var(--good); } 100% { transform: scale(1); } }
+  .goal-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-soft); margin: 10px 0 6px; font-weight: 600; }
+  .progress { height: 13px; background: var(--surface); border-radius: 8px; box-shadow: var(--shadow-in); overflow: hidden; padding: 2px; border: 1px solid var(--border-ink); }
+  .progress > div { height: 100%; background: var(--accent); border-radius: 6px; width: 0%; transition: width 0.35s ease; }
+
+  .target-chips { display: flex; gap: 8px; overflow-x: auto; padding: 3px 0 6px; scrollbar-width: none; }
+  .target-chips::-webkit-scrollbar { display: none; }
+  .target-chip {
+    flex-shrink: 0; padding: 10px 14px; border-radius: 14px;
+    background: var(--surface); color: var(--text-soft);
+    font-size: 13px; font-weight: 700;
+    box-shadow: var(--shadow-soft); border: 2px solid var(--border-ink);
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  }
+  .target-chip:active { transform: scale(0.95); }
+  .target-chip.active { color: #fff; background: var(--accent); box-shadow: var(--shadow-in); }
+  .target-chip .chip-name { font-size: 13px; font-weight: 800; }
+  .target-chip .chip-amt { font-size: 10.5px; font-weight: 600; opacity: 0.9; }
+
+  .quick-amounts { display: flex; gap: 8px; margin-top: 10px; }
+  .quick-amt {
+    flex: 1; padding: 9px 4px; border-radius: 12px;
+    background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 700;
+    box-shadow: var(--shadow-soft); border: 2px solid var(--border-ink);
+  }
+  .quick-amt:active { transform: scale(0.95); box-shadow: var(--shadow-in); }
+
+  .coin-burst {
+    position: fixed; pointer-events: none; z-index: 500;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #f0a13a; color: #593500;
+    font-size: 9px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    animation: coinFly 0.62s ease-out forwards;
+  }
+  @keyframes coinFly {
+    0% { opacity: 0; transform: translate(0,0) scale(0.5); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx2), var(--dy2)) scale(0.6); }
+  }
+
+  .target-manage-item {
+    padding: 13px 14px; border-radius: 15px;
+    background: var(--surface); box-shadow: var(--shadow-soft);
+    border: 2px solid var(--border-ink);
+    margin-bottom: 10px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .target-manage-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .target-manage-name { font-weight: 800; font-size: 14.5px; color: var(--accent); }
+  .target-manage-goal { font-size: 12.5px; color: var(--text-soft); }
+  .target-manage-progress { height: 8px; border-radius: 5px; background: var(--surface); box-shadow: var(--shadow-in); overflow: hidden; padding: 1.5px; }
+  .target-manage-progress > div { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s ease; }
+  .target-del-btn {
+    background: transparent; color: var(--bad); font-size: 11.5px; font-weight: 700;
+    padding: 5px 9px; border-radius: 9px; box-shadow: var(--shadow-soft);
+    border: 1.5px solid var(--border-ink);
+  }
+
+  .row { display: flex; gap: 9px; margin-top: 11px; }
+  .row > * { flex: 1; }
+
+  .tx-list { list-style: none; padding: 0; margin: 0; }
+  .tx-card {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px; margin-bottom: 11px; border-radius: 15px;
+    background: var(--surface); box-shadow: var(--shadow-soft);
+    border: 2px solid var(--border-ink);
+    cursor: pointer; width: 100%; text-align: left;
+  }
+  .tx-card:active { box-shadow: var(--shadow-in); transform: scale(0.98); }
+  .tx-main { min-width: 0; flex: 1; }
+  .tx-purpose { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-meta { color: var(--text-soft); font-size: 11.5px; margin-top: 2px; }
+  .tx-amt { font-weight: 800; font-size: 15px; flex-shrink: 0; margin-left: 10px; color: var(--good); }
+  .empty { color: var(--text-soft); font-size: 13px; text-align: center; padding: 16px 0; }
+
+  .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(128,140,160,0.22); }
+  .switch-row:last-child { border-bottom: none; }
+  .switch-label { font-size: 14px; font-weight: 600; }
+  .switch-hint { color: var(--text-soft); font-size: 12px; margin-top: 2px; }
+  .switch { position: relative; width: 50px; height: 27px; flex-shrink: 0; margin-left: 10px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: var(--surface); border-radius: 27px; box-shadow: var(--shadow-in); border: 1.5px solid var(--border-ink); }
+  .slider::before { content: ""; position: absolute; width: 19px; height: 19px; left: 4px; top: 2.5px; background: var(--light); border-radius: 50%; transition: transform 0.18s ease; }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(22px); }
+
+  .hint { color: var(--text-soft); font-size: 12px; margin-top: 9px; text-align: center; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-box { background: var(--surface); border-radius: 14px; padding: 13px; box-shadow: var(--shadow-in); text-align: center; border: 2px solid var(--border-ink); }
+  .stat-box .val { font-size: 17px; font-weight: 800; color: var(--accent); }
+  .stat-box .lbl { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .theme-swatch {
+    padding: 13px 10px; border-radius: 15px; background: var(--surface);
+    box-shadow: var(--shadow-soft); display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 13px; font-weight: 800; color: var(--text);
+    border: 2px solid var(--border-ink);
+  }
+  .theme-swatch:active { transform: scale(0.95); }
+  .theme-swatch.active { box-shadow: var(--shadow-in); color: var(--accent); }
+  .theme-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border-ink); }
+  .td-putih { background: linear-gradient(135deg, #ffffff, #dfe6f1); }
+  .td-hitam { background: linear-gradient(135deg, #2a3140, #0a0c11); }
+  .style-dot { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #0d111c; }
+  .sd-sekarang { background: #e2e8f2; box-shadow: inset 3px 3px 6px #b5c0d4, inset -3px -3px 6px #fff; }
+  .sd-komik { background: repeating-linear-gradient(45deg, #ffd84d 0 5px, #ff5e3a 5px 10px); }
+
+  .streak-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .streak-left { display: flex; align-items: center; gap: 12px; }
+  .flame-wrap {
+    position: relative; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--surface); box-shadow: var(--shadow-in); border: 2px solid var(--border-ink);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  .flame-wrap.tier-1 { width: 60px; height: 60px; }
+  .flame-wrap.tier-2 { width: 64px; height: 64px; }
+  .flame-wrap.tier-3 { width: 68px; height: 68px; }
+  .flame-wrap.tier-4 { width: 72px; height: 72px; }
+  .flame-svg { width: 28px; height: 28px; }
+  .flame-wrap.tier-1 .flame-svg { width: 32px; height: 32px; }
+  .flame-wrap.tier-2 .flame-svg { width: 36px; height: 36px; }
+  .flame-wrap.tier-3 .flame-svg { width: 40px; height: 40px; }
+  .flame-wrap.tier-4 .flame-svg { width: 45px; height: 45px; }
+  .streak-info .streak-num { font-size: 23px; font-weight: 800; line-height: 1.1; display: flex; align-items: baseline; gap: 5px; }
+  .streak-info .streak-num span { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+  .streak-info .streak-sub { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+  .streak-info .streak-sub.lit { color: var(--fire-2); font-weight: 700; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(10, 12, 18, 0.5);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px; z-index: 200; opacity: 0; pointer-events: none;
+    transition: opacity 0.16s ease;
+  }
+  .modal-backdrop.show { opacity: 1; pointer-events: auto; }
+  .modal-card {
+    width: 100%; max-width: 360px; background: var(--surface);
+    border-radius: 22px; padding: 20px 16px 16px;
+    box-shadow: var(--shadow-out); border: 2px solid var(--border-ink);
+    transform: translateY(14px); opacity: 0;
+    transition: transform 0.2s ease, opacity 0.16s ease;
+  }
+  .modal-backdrop.show .modal-card { transform: translateY(0); opacity: 1; }
+  .modal-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-soft); text-align: center; margin-bottom: 4px; font-weight: 700; }
+  .modal-amount { font-size: 28px; font-weight: 800; text-align: center; margin-bottom: 14px; color: var(--good); }
+  .detail-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+  .detail-item { background: var(--surface); border-radius: 13px; padding: 10px 12px; box-shadow: var(--shadow-in); border: 1.5px solid var(--border-ink); }
+  .detail-item .lbl { font-size: 10.5px; text-transform: uppercase; color: var(--text-soft); font-weight: 700; margin-bottom: 2px; }
+  .detail-item .val { font-size: 14px; font-weight: 700; }
+
+  .owner-user { padding: 13px; border-radius: 14px; box-shadow: var(--shadow-soft); border: 2px solid var(--border-ink); margin-bottom: 10px; }
+  .owner-user-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .owner-user-name { font-weight: 800; font-size: 14.5px; display: flex; align-items: center; gap: 6px; }
+  .badge { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #fff; }
+  .badge-fire { background: var(--fire-2); }
+  .owner-stat-line { font-size: 12.5px; color: var(--text-soft); margin-bottom: 5px; }
+  .owner-goal-list { margin-top: 7px; display: flex; flex-direction: column; gap: 5px; }
+  .owner-goal-item { font-size: 12.5px; padding: 6px 9px; border-radius: 10px; box-shadow: var(--shadow-in); display: flex; justify-content: space-between; border: 1px solid var(--border-ink); }
+
+  .bottom-dock {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 24px); max-width: 520px;
+    display: flex; justify-content: center; z-index: 60; pointer-events: none;
+  }
+  .fab-halo {
+    pointer-events: auto; width: 80px; height: 80px; border-radius: 50%;
+    background: var(--surface); box-shadow: var(--shadow-out), inset 0 0 0 3px var(--bg);
+    border: 2px solid var(--border-ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fab-halo:active { transform: scale(0.94); }
+  .fab-trigger {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-soft); border: 2px solid var(--border-ink);
+  }
+  .fab-trigger svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.22s ease; }
+  .fab-trigger.rotated svg { transform: rotate(45deg); }
+
+  .radial-backdrop {
+    position: fixed; inset: 0; background: rgba(10, 12, 18, 0.55);
+    opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 100;
+  }
+  .radial-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .radial-menu {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    width: 320px; height: 230px; z-index: 110; pointer-events: none;
+  }
+  .radial-item {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    transition: transform 0.28s var(--spring), opacity 0.18s ease;
+    background: transparent; color: var(--text); width: 66px;
+  }
+  .radial-menu.open .radial-item { opacity: 1; pointer-events: auto; }
+  .radial-item .circle {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--surface); box-shadow: var(--shadow-soft);
+    border: 2px solid var(--border-ink);
+    display: flex; align-items: center; justify-content: center; color: var(--text);
+  }
+  .radial-item:active .circle { transform: scale(0.9); box-shadow: var(--shadow-in); }
+  .radial-item .circle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .radial-item .label { font-size: 10.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+
+  .radial-menu.open .radial-item[data-pos="top"]      { transform: translate(-50%, -50%) translate(0, -78px) scale(1); transition-delay: 0.01s; }
+  .radial-menu.open .radial-item[data-pos="left"]     { transform: translate(-50%, -50%) translate(-74px, -44px) scale(1); transition-delay: 0.03s; }
+  .radial-menu.open .radial-item[data-pos="right"]    { transform: translate(-50%, -50%) translate(74px, -44px) scale(1); transition-delay: 0.05s; }
+  .radial-menu.open .radial-item[data-pos="farleft"]  { transform: translate(-50%, -50%) translate(-108px, 10px) scale(1); transition-delay: 0.07s; }
+  .radial-menu.open .radial-item[data-pos="farright"] { transform: translate(-50%, -50%) translate(108px, 10px) scale(1); transition-delay: 0.09s; }
+
+  .radial-close {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) scale(0.5);
+    width: 52px; height: 52px; border-radius: 50%; background: #ff3b5c; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-soft); border: 2px solid var(--border-ink);
+    z-index: 130; opacity: 0; pointer-events: none;
+    transition: transform 0.22s var(--spring), opacity 0.16s ease;
+    font-size: 23px; font-weight: 700;
+  }
+  .radial-close.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1.08); }
+
+  .onboard-overlay {
+    position: fixed; inset: 0; z-index: 400;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    background: rgba(10, 12, 18, 0.5);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .onboard-overlay.show { opacity: 1; pointer-events: auto; }
+  .onboard-box {
+    position: relative; width: 100%; max-width: 400px;
+    background: var(--surface); border-radius: 22px; padding: 22px 16px 16px;
+    box-shadow: var(--shadow-out); border: 2px solid var(--border-ink);
+    transform: translateY(14px); opacity: 0;
+    transition: transform 0.22s ease, opacity 0.18s ease;
+    max-height: 86vh; display: flex; flex-direction: column;
+  }
+  .onboard-overlay.show .onboard-box { transform: translateY(0); opacity: 1; }
+  .onboard-skip {
+    position: absolute; top: 10px; right: 12px;
+    background: var(--surface); color: var(--text-soft);
+    font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 11px;
+    box-shadow: var(--shadow-soft); border: 1.5px solid var(--border-ink); z-index: 2;
+  }
+  .onboard-stage { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 2px 6px; }
+  .onboard-slide { display: none; flex-direction: column; align-items: center; text-align: center; padding: 4px; }
+  .onboard-slide.active { display: flex; }
+  .onboard-icon {
+    width: 76px; height: 76px; border-radius: 24px;
+    background: var(--surface); box-shadow: var(--shadow-out); border: 2px solid var(--border-ink);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px; color: var(--accent); flex-shrink: 0;
+  }
+  .onboard-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .onboard-title { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
+  .onboard-desc { font-size: 13px; color: var(--text-soft); margin: 0 0 10px; }
+  .onboard-list { list-style: none; padding: 0; margin: 0 0 8px; text-align: left; width: 100%; }
+  .onboard-list li {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 12.5px; padding: 8px 10px; margin-bottom: 6px;
+    border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-in);
+    border: 1px solid var(--border-ink);
+  }
+  .onboard-list .dotmark {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; flex-shrink: 0; margin-top: 1px;
+  }
+  .onboard-dots { display: flex; justify-content: center; gap: 6px; margin: 8px 0 12px; }
+  .onboard-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-in); transition: all 0.2s ease; }
+  .onboard-dot.active { width: 20px; border-radius: 5px; background: var(--accent); }
+  .onboard-actions { display: flex; gap: 9px; width: 100%; }
+  .onboard-actions .btn-soft, .onboard-actions .btn-primary { flex: 1; }
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body data-theme="terang" data-style="sekarang">
+
+<!-- AUTH -->
+<div id="authScreen">
+  <div class="auth-logo">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+  </div>
+  <h1 class="auth-title">Celengan</h1>
+  <p class="auth-sub">Simpan uangmu dengan tujuan yang jelas.</p>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLoginBtn">Masuk</button>
+      <button type="button" class="auth-tab" id="tabRegisterBtn">Buat Akun</button>
+    </div>
+
+    <form id="loginForm" autocomplete="off" novalidate>
+      <div class="inline-alert" id="loginAlert">
+        <div class="icon" id="loginAlertIcon">!</div>
+        <div class="msg" id="loginAlertMsg">Password salah</div>
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="loginUser" class="input" placeholder="Masukkan username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPass" class="input" placeholder="Masukkan password" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button type="button" class="pw-toggle" data-target="loginPass">Lihat</button>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" id="loginSubmitBtn">Masuk</button>
+    </form>
+
+    <form id="registerForm" class="hidden" autocomplete="off" novalidate>
+      <div class="inline-alert" id="regAlert">
+        <div class="icon" id="regAlertIcon">!</div>
+        <div class="msg" id="regAlertMsg">Username tidak tersedia</div>
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="regUser" class="input" placeholder="Username unik (min 3 huruf)" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Password (minimal 8 karakter)</label>
+        <div class="pw-wrap">
+          <input type="password" id="regPass" class="input" placeholder="Buat sandi yang aman" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button type="button" class="pw-toggle" data-target="regPass">Lihat</button>
+        </div>
+        <div class="pw-meter" id="pwMeter"><span></span><span></span><span></span></div>
+        <div class="pw-req" id="pwReq">
+          <span class="no" id="reqLen">✗ 8+ karakter</span> ·
+          <span class="no" id="reqUpper">✗ huruf besar</span> ·
+          <span class="no" id="reqNum">✗ angka</span> ·
+          <span class="no" id="reqSym">✗ simbol</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ulangi Password</label>
+        <input type="password" id="regPass2" class="input" placeholder="Ketik ulang password" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </div>
+      <button type="button" class="btn-primary" id="registerSubmitBtn">Buat Akun</button>
+    </form>
+
+    <div class="auth-switch" id="authSwitchText">
+      Belum punya akun? <button type="button" id="switchToReg">buat akun</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="hidden">
+  <header>
+    <div>
+      <h1 id="pageTitle">Celengan</h1>
+      <div class="sub" id="pageSub">Catat setoran, tetapkan target, atur pengingat.</div>
+    </div>
+    <div class="header-right">
+      <button type="button" class="help-btn" id="helpBtn" aria-label="Petunjuk">?</button>
+      <div class="user-chip" id="userChip"><span class="dot"></span><span id="chipName">user</span></div>
+    </div>
+  </header>
+
+  <div class="inline-alert" id="appAlert">
+    <div class="icon" id="appAlertIcon">!</div>
+    <div class="msg" id="appAlertMsg"></div>
+  </div>
+
+  <!-- HOME -->
+  <section class="tab-panel active" id="tab-home">
+    <div class="card stagger-item">
+      <h2>Saldo</h2>
+      <div class="balance-wrap">
+        <div class="balance-label">Total tersimpan</div>
+        <div class="balance" id="balance">Rp 0</div>
+      </div>
+      <div class="goal-row">
+        <span id="goalLabel">Target belum ditetapkan</span>
+        <span id="goalPercent">0%</span>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+
+    <div class="card stagger-item">
+      <h2>Setor</h2>
+      <div class="field">
+        <label>Pilih target celengan</label>
+        <div class="target-chips" id="depositTargetChips"></div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Nominal (Rp)</label>
+        <input type="text" inputmode="numeric" id="amountInput" class="input" placeholder="Nominal (Rp)">
+        <div class="quick-amounts">
+          <button type="button" class="quick-amt" data-amt="5000">5.000</button>
+          <button type="button" class="quick-amt" data-amt="10000">10.000</button>
+          <button type="button" class="quick-amt" data-amt="20000">20.000</button>
+          <button type="button" class="quick-amt" data-amt="50000">50.000</button>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-primary" id="depositBtn">Setor</button>
+        <button type="button" class="btn-soft" id="addTargetBtn">+ Target</button>
+      </div>
+    </div>
+
+    <div class="card stagger-item">
+      <h2>Riwayat Terakhir</h2>
+      <ul class="tx-list" id="txListHome"></ul>
+    </div>
+  </section>
+
+  <!-- RIWAYAT -->
+  <section class="tab-panel" id="tab-history">
+    <div class="card stagger-item">
+      <h2>Semua Setoran</h2>
+      <ul class="tx-list" id="txListAll"></ul>
+    </div>
+    <div class="row stagger-item" style="margin-top:0">
+      <button type="button" class="btn-soft btn-danger" id="resetBtn">Reset Saldo Saya</button>
+    </div>
+  </section>
+
+  <!-- TUJUAN -->
+  <section class="tab-panel" id="tab-stats">
+    <div class="card stagger-item">
+      <h2>Daftar Target Celengan</h2>
+      <div id="targetManageList"></div>
+      <div class="row">
+        <button type="button" class="btn-primary" id="addTargetBtn2">+ Tambah Target</button>
+      </div>
+    </div>
+    <div class="card stagger-item">
+      <h2>Ringkasan</h2>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="val" id="statTotal">Rp 0</div><div class="lbl">Total Setoran</div></div>
+        <div class="stat-box"><div class="val" id="statCount">0</div><div class="lbl">Jumlah Transaksi</div></div>
+        <div class="stat-box"><div class="val" id="statToday">Rp 0</div><div class="lbl">Setor Hari Ini</div></div>
+        <div class="stat-box"><div class="val" id="statAvg">Rp 0</div><div class="lbl">Rata-rata Setoran</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PENGINGAT -->
+  <section class="tab-panel" id="tab-reminder">
+    <div class="card stagger-item">
+      <h2>Izin Notifikasi</h2>
+      <div class="switch-row" style="border-bottom:none">
+        <div>
+          <div class="switch-label">Status</div>
+          <div class="switch-hint" id="permHint">Belum diminta</div>
+        </div>
+        <button type="button" id="requestPermBtn" class="btn-soft" style="width:auto;padding:8px 12px;font-size:13px">Minta</button>
+      </div>
+      <div class="row">
+        <button type="button" id="testNotifBtn" class="btn-soft">Tes Notifikasi</button>
+      </div>
+    </div>
+
+    <div class="card stagger-item">
+      <h2>Pengaturan</h2>
+      <div class="switch-row">
+        <div><div class="switch-label">Aktifkan notifikasi</div><div class="switch-hint">Master switch</div></div>
+        <label class="switch"><input type="checkbox" id="notifEnabled"><span class="slider"></span></label>
+      </div>
+      <div class="switch-row">
+        <div><div class="switch-label">Notif setoran</div><div class="switch-hint">Setiap setor berhasil</div></div>
+        <label class="switch"><input type="checkbox" id="notifDeposit"><span class="slider"></span></label>
+      </div>
+      <div class="switch-row">
+        <div><div class="switch-label">Notif target</div><div class="switch-hint">Saat target tercapai</div></div>
+        <label class="switch"><input type="checkbox" id="notifGoal"><span class="slider"></span></label>
+      </div>
+      <div class="switch-row">
+        <div><div class="switch-label">Pengingat harian</div><div class="switch-hint">Ingatkan tiap hari</div></div>
+        <label class="switch"><input type="checkbox" id="notifDaily"><span class="slider"></span></label>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Jam pengingat</label>
+        <input type="time" id="dailyTime" class="input" value="20:00">
+      </div>
+      <div class="field">
+        <label>Pesan</label>
+        <input type="text" id="dailyMessage" class="input" placeholder="Ayo nabung!" maxlength="120">
+      </div>
+      <div class="hint" id="scheduleHint">Pengingat harian: nonaktif</div>
+    </div>
+  </section>
+
+  <!-- AKUN -->
+  <section class="tab-panel" id="tab-owner">
+    <div class="card streak-card stagger-item">
+      <div class="streak-left">
+        <div class="flame-wrap" id="flameWrap">
+          <svg class="flame-svg" id="flameSvg" viewBox="0 0 24 24">
+            <defs>
+              <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#ff2e63"/>
+                <stop offset="55%" stop-color="#ff5e3a"/>
+                <stop offset="100%" stop-color="#ffb03a"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#flameGrad)" stroke="none" d="M12.5 2.2c.4 2.7-1.4 4.4-2.7 6.1-1.2 1.6-2.3 3-2.3 5.2 0 2.9 2.2 5.3 5 5.3s5-2.4 5-5.3c0-1.9-.9-3.4-1.8-4.6-.5 1.1-1.3 1.9-2.2 2.2.6-2.8-.4-6.4-1-8.9z"/>
+          </svg>
+        </div>
+        <div class="streak-info">
+          <div class="streak-num" id="streakNum">0 <span>hari</span></div>
+          <div class="streak-sub" id="streakSub">Belum ada streak</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:var(--text-soft);font-weight:700">MINGGU</div>
+        <div style="font-size:20px;font-weight:800" id="streakWeeks">0</div>
+      </div>
+    </div>
+
+    <div class="card stagger-item">
+      <h2>Warna Tema</h2>
+      <div class="theme-grid">
+        <button type="button" class="theme-swatch active" data-theme="terang">
+          <span class="theme-dot td-putih"></span>Putih
+        </button>
+        <button type="button" class="theme-swatch" data-theme="gelap">
+          <span class="theme-dot td-hitam"></span>Hitam
+        </button>
+      </div>
+      <h2 style="margin-top:14px">Gaya Tampilan</h2>
+      <div class="theme-grid">
+        <button type="button" class="theme-swatch active" data-style="sekarang">
+          <span class="style-dot sd-sekarang"></span>Neumorphism
+        </button>
+        <button type="button" class="theme-swatch" data-style="komik">
+          <span class="style-dot sd-komik"></span>Komik
+        </button>
+      </div>
+    </div>
+
+    <div class="card stagger-item" id="profileCard">
+      <h2>Akun</h2>
+      <div class="switch-row" style="border-bottom:none">
+        <div>
+          <div class="switch-label" id="profileName">-</div>
+          <div class="switch-hint" id="profileRole">Pengguna</div>
+        </div>
+        <button type="button" id="logoutBtn" class="btn-soft btn-danger" style="width:auto;padding:8px 12px;font-size:13px">Keluar</button>
+      </div>
+    </div>
+
+    <div class="card hidden stagger-item" id="ownerPanelCard">
+      <h2>Owner Panel — Semua Akun</h2>
+      <div class="hint" style="margin-bottom:10px;text-align:left">Daftar pengguna terdaftar dan target celengan masing-masing.</div>
+      <div id="ownerUserList"></div>
+    </div>
+
+    <div class="card stagger-item">
+      <h2>Preferensi</h2>
+      <div class="switch-row">
+        <div><div class="switch-label">Format ribuan otomatis</div><div class="switch-hint">Titik pemisah ribuan saat mengetik</div></div>
+        <label class="switch"><input type="checkbox" id="autoFormat" checked><span class="slider"></span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- RADIAL -->
+  <div class="radial-backdrop" id="radialBackdrop"></div>
+
+  <div class="radial-menu" id="radialMenu">
+    <button type="button" class="radial-item" data-pos="top" data-tab="home">
+      <div class="circle"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg></div>
+      <div class="label">Beranda</div>
+    </button>
+    <button type="button" class="radial-item" data-pos="left" data-tab="stats">
+      <div class="circle"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+      <div class="label">Tujuan</div>
+    </button>
+    <button type="button" class="radial-item" data-pos="right" data-tab="reminder">
+      <div class="circle"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+      <div class="label">Pengingat</div>
+    </button>
+    <button type="button" class="radial-item" data-pos="farleft" data-tab="history">
+      <div class="circle"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+      <div class="label">Riwayat</div>
+    </button>
+    <button type="button" class="radial-item" data-pos="farright" data-tab="owner">
+      <div class="circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+      <div class="label">Akun</div>
+    </button>
+  </div>
+
+  <button type="button" class="radial-close" id="radialClose">×</button>
+
+  <div class="bottom-dock">
+    <div class="fab-halo">
+      <button type="button" class="fab-trigger" id="fabTrigger" aria-label="Menu utama">
+        <svg id="fabIcon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING MANUAL -->
+<div class="onboard-overlay" id="onboardOverlay">
+  <div class="onboard-box">
+    <button type="button" class="onboard-skip" id="onboardSkip">Tutup</button>
+    <div class="onboard-stage" id="onboardStage">
+      <div class="onboard-slide active">
+        <div class="onboard-icon">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+        </div>
+        <h3 class="onboard-title">Panduan Singkat Celengan</h3>
+        <p class="onboard-desc">Semua yang perlu kamu tahu untuk mulai menabung dengan banyak target sekaligus.</p>
+        <ul class="onboard-list">
+          <li><span class="dotmark">1</span>Buat target seperti Laptop atau TV di tombol + Target.</li>
+          <li><span class="dotmark">2</span>Pilih target lalu isi nominal — titik ribuan otomatis.</li>
+          <li><span class="dotmark">3</span>Ganti warna Putih/Hitam dan gaya Neumorphism/Komik di menu Akun.</li>
+        </ul>
+      </div>
+      <div class="onboard-slide">
+        <div class="onboard-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <h3 class="onboard-title">Setor & Animasi Koin</h3>
+        <p class="onboard-desc">Setiap setoran berhasil memicu koin terbang ke angka saldo, saldo memantul, dan streak harian menyala.</p>
+        <ul class="onboard-list">
+          <li><span class="dotmark">1</span>Tombol cepat 5rb–50rb di bawah input.</li>
+          <li><span class="dotmark">2</span>Koin berjatuhan ke saldo tiap setor.</li>
+          <li><span class="dotmark">3</span>Riwayat bisa diketuk untuk modal detail.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="onboard-dots" id="onboardDots"></div>
+    <div class="onboard-actions">
+      <button type="button" class="btn-soft hidden" id="onboardBack">Kembali</button>
+      <button type="button" class="btn-primary" id="onboardNext">Lanjut</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal-card">
+    <div class="modal-title">Detail Setoran</div>
+    <div class="modal-amount" id="modalAmount">Rp 0</div>
+    <div class="detail-list">
+      <div class="detail-item"><div class="lbl">Tujuan Celengan</div><div class="val" id="modalPurpose">-</div></div>
+      <div class="detail-item"><div class="lbl">Hari</div><div class="val" id="modalDay">-</div></div>
+      <div class="detail-item"><div class="lbl">Tanggal</div><div class="val" id="modalDate">-</div></div>
+      <div class="detail-item"><div class="lbl">Jam</div><div class="val" id="modalTime">-</div></div>
+    </div>
+    <button type="button" class="btn-soft" id="closeModalBtn">Tutup</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const DB_KEY = "celengan_db_v20";
+  const SESSION_KEY = "celengan_session_v20";
+  const OWNER_USERNAME = "davx";
+  const OWNER_PASSWORD = "130112";
+
+  const DEFAULT_NOTIF = {
+    enabled: false, deposit: true, goal: true, daily: false,
+    dailyTime: "20:00", dailyMessage: "Ayo nabung hari ini!"
+  };
+
+  const store = (function () {
+    let mem = {};
+    let ok = false;
+    try {
+      const t = "__celengan_test_v20__";
+      localStorage.setItem(t, "1");
+      localStorage.removeItem(t);
+      ok = true;
+    } catch (e) { ok = false; }
+
+    if (!ok && typeof window.name === "string" && window.name.startsWith("celengan:")) {
+      try { mem = JSON.parse(window.name.slice(9)); } catch (e) { mem = {}; }
+    }
+    function persistMem() {
+      if (ok) return;
+      try { window.name = "celengan:" + JSON.stringify(mem); } catch (e) {}
+    }
+    return {
+      get(key) {
+        if (ok) { try { return localStorage.getItem(key); } catch (e) { return mem[key] ?? null; } }
+        return key in mem ? mem[key] : null;
+      },
+      set(key, val) {
+        if (ok) { try { localStorage.setItem(key, val); return; } catch (e) { ok = false; } }
+        mem[key] = val; persistMem();
+      },
+      remove(key) {
+        if (ok) { try { localStorage.removeItem(key); return; } catch (e) { ok = false; } }
+        delete mem[key]; persistMem();
+      }
+    };
+  })();
+
+  let db = null;
+  let currentUser = null;
+  let dailyTimer = null;
+  let radialOpen = false;
+  let selectedTargetId = null;
+  let onboardIndex = 0;
+  let ONBOARD_TOTAL = 2;
+
+  ["celengan_db_v3","celengan_session_v3","celengan_db_v4","celengan_session_v4",
+   "celengan_db_v5","celengan_session_v5","celengan_db_v6","celengan_session_v6",
+   "celengan_db_v7","celengan_session_v7","celengan_db_v8","celengan_session_v8",
+   "celengan_db_v9","celengan_session_v9","celengan_db_v10","celengan_session_v10",
+   "celengan_db_v11","celengan_session_v11","celengan_db_v12","celengan_session_v12",
+   "celengan_db_v13","celengan_session_v13","celengan_db_v14","celengan_session_v14",
+   "celengan_db_v15","celengan_session_v15","celengan_onboard_v15",
+   "celengan_db_v16","celengan_session_v16","celengan_onboard_v16",
+   "celengan_db_v17","celengan_session_v17",
+   "celengan_db_v18","celengan_session_v18",
+   "celengan_db_v19","celengan_session_v19",
+   "celengan_state_v2","celengan_state_v1"].forEach(k => store.remove(k));
+
+  function hashPass(str) {
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+    return "h" + h.toString(16) + "_" + str.length;
+  }
+
+  function makeUser(username, password, isOwner) {
+    return {
+      username, passwordHash: hashPass(password), isOwner: !!isOwner,
+      createdAt: new Date().toISOString(),
+      balance: 0, goal: 0, targets: [], transactions: [],
+      notif: { ...DEFAULT_NOTIF },
+      prefs: { autoFormat: true, theme: "terang", style: "sekarang" },
+      lastDailyFired: null
+    };
+  }
+
+  function loadDB() {
+    let stored = null;
+    try {
+      const raw = store.get(DB_KEY);
+      if (raw) stored = JSON.parse(raw);
+    } catch (e) { stored = null; }
+    if (!stored || typeof stored !== "object" || !stored.users) stored = { users: {} };
+    if (!stored.users[OWNER_USERNAME]) {
+      stored.users[OWNER_USERNAME] = makeUser(OWNER_USERNAME, OWNER_PASSWORD, true);
+    } else {
+      stored.users[OWNER_USERNAME].isOwner = true;
+      stored.users[OWNER_USERNAME].passwordHash = hashPass(OWNER_PASSWORD);
+    }
+    Object.values(stored.users).forEach(u => {
+      if (!Array.isArray(u.targets)) u.targets = [];
+      if (!u.prefs) u.prefs = { autoFormat: true, theme: "terang", style: "sekarang" };
+      if (u.prefs.theme !== "gelap") u.prefs.theme = "terang";
+      if (u.prefs.style !== "komik") u.prefs.style = "sekarang";
+    });
+    return stored;
+  }
+  function saveDB() { try { store.set(DB_KEY, JSON.stringify(db)); } catch (e) {} }
+
+  const el = id => document.getElementById(id);
+  const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+  const numFmt = new Intl.NumberFormat("id-ID");
+  const fmt = n => rupiah.format(n);
+  const nowISO = () => new Date().toISOString();
+  function uid() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function applyTheme(theme, style) {
+    const t = theme === "gelap" ? "gelap" : "terang";
+    const s = style === "komik" ? "komik" : "sekarang";
+    document.body.setAttribute("data-theme", t);
+    document.body.setAttribute("data-style", s);
+    document.querySelectorAll(".theme-swatch[data-theme]").forEach(sw => {
+      sw.classList.toggle("active", sw.dataset.theme === t);
+    });
+    document.querySelectorAll(".theme-swatch[data-style]").forEach(sw => {
+      sw.classList.toggle("active", sw.dataset.style === s);
+    });
+  }
+
+  function runStagger(panel) {
+    if (!panel) return;
+    const items = panel.querySelectorAll(".stagger-item");
+    items.forEach((item, idx) => {
+      item.style.animation = "none";
+      item.style.opacity = "0";
+      void item.offsetWidth;
+      item.style.animation = "cascadeIn 0.28s var(--ease-out) forwards";
+      item.style.animationDelay = Math.min(idx * 38, 220) + "ms";
+    });
+  }
+
+  function getTargetSaved(u, targetId) {
+    return u.transactions.filter(t => t.targetId === targetId).reduce((a, t) => a + t.amount, 0);
+  }
+
+  function ensureDefaultTarget(u) {
+    if (!Array.isArray(u.targets)) u.targets = [];
+    if (u.targets.length === 0) {
+      u.targets.push({ id: uid(), name: "Celengan Utama", goal: u.goal || 0, createdAt: nowISO() });
+    }
+  }
+
+  function spawnCoins(count) {
+    const balEl = el("balance");
+    const rect = balEl.getBoundingClientRect();
+    const targetX = rect.left + rect.width / 2;
+    const targetY = rect.top + rect.height / 2;
+    const depositBtn = el("depositBtn").getBoundingClientRect();
+    const startX = depositBtn.left + depositBtn.width / 2;
+    const startY = depositBtn.top + depositBtn.height / 2;
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement("div");
+      c.className = "coin-burst";
+      c.textContent = "Rp";
+      c.style.left = (startX - 10) + "px";
+      c.style.top = (startY - 10) + "px";
+      c.style.setProperty("--dx2", (targetX - startX) + "px");
+      c.style.setProperty("--dy2", (targetY - startY) + "px");
+      c.style.animationDelay = (i * 35) + "ms";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 760 + i * 35);
+    }
+  }
+
+  function dayKeyLocal(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  function computeStreak(u) {
+    const set = new Set();
+    u.transactions.forEach(t => {
+      const d = new Date(t.at);
+      if (!isNaN(d)) set.add(dayKeyLocal(d));
+    });
+    const today = new Date();
+    let streak = 0;
+    let cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const todayKey = dayKeyLocal(cursor);
+    const hasToday = set.has(todayKey);
+    if (!hasToday) cursor.setDate(cursor.getDate() - 1);
+    while (set.has(dayKeyLocal(cursor))) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    const weeks = Math.floor(streak / 7);
+    return { streak, weeks, hasToday, set };
+  }
+
+  function streakTier(streak) {
+    if (streak >= 28) return 4;
+    if (streak >= 14) return 3;
+    if (streak >= 7) return 2;
+    if (streak >= 1) return 1;
+    return 0;
+  }
+
+  let alertTimers = {};
+  function showInlineAlert(prefix, msg, type) {
+    const alertEl = el(prefix + "Alert");
+    const iconEl = el(prefix + "AlertIcon");
+    const msgEl = el(prefix + "AlertMsg");
+    if (!alertEl) return;
+    msgEl.textContent = msg;
+    iconEl.textContent = type === "good" ? "✓" : "!";
+    alertEl.classList.toggle("good", type === "good");
+    alertEl.classList.remove("show");
+    void alertEl.offsetWidth;
+    alertEl.classList.add("show");
+    clearTimeout(alertTimers[prefix]);
+    alertTimers[prefix] = setTimeout(() => alertEl.classList.remove("show"), 2800);
+  }
+
+  function flashInput(input, msg, prefix) {
+    if (input) {
+      input.classList.remove("error");
+      void input.offsetWidth;
+      input.classList.add("error");
+      setTimeout(() => input.classList.remove("error"), 1400);
+    }
+    if (prefix) showInlineAlert(prefix, msg, "bad");
+  }
+
+  function buildOnboardDots() {
+    const slides = document.querySelectorAll(".onboard-slide");
+    ONBOARD_TOTAL = slides.length || 1;
+    const dotsEl = el("onboardDots");
+    dotsEl.innerHTML = "";
+    for (let i = 0; i < ONBOARD_TOTAL; i++) {
+      const d = document.createElement("div");
+      d.className = "onboard-dot" + (i === 0 ? " active" : "");
+      dotsEl.appendChild(d);
+    }
+  }
+  function openOnboarding() {
+    onboardIndex = 0;
+    updateOnboardUI();
+    el("onboardOverlay").classList.add("show");
+  }
+  function updateOnboardUI() {
+    const slides = document.querySelectorAll(".onboard-slide");
+    slides.forEach((s, i) => s.classList.toggle("active", i === onboardIndex));
+    document.querySelectorAll(".onboard-dot").forEach((d, i) => {
+      d.classList.toggle("active", i === onboardIndex);
+    });
+    el("onboardBack").classList.toggle("hidden", onboardIndex === 0);
+    el("onboardNext").textContent = onboardIndex === ONBOARD_TOTAL - 1 ? "Selesai" : "Lanjut";
+    const stage = el("onboardStage");
+    if (stage) stage.scrollTop = 0;
+  }
+  function closeOnboarding() { el("onboardOverlay").classList.remove("show"); }
+
+  function setAuthMode(mode) {
+    const isLogin = mode === "login";
+    el("tabLoginBtn").classList.toggle("active", isLogin);
+    el("tabRegisterBtn").classList.toggle("active", !isLogin);
+    el("loginForm").classList.toggle("hidden", !isLogin);
+    el("registerForm").classList.toggle("hidden", isLogin);
+    el("authSwitchText").innerHTML = isLogin
+      ? 'Belum punya akun? <button type="button" id="switchToReg">buat akun</button>'
+      : 'Sudah punya akun? <button type="button" id="switchToLogin">masuk</button>';
+    const id = isLogin ? "switchToReg" : "switchToLogin";
+    const btn = el(id);
+    if (btn) btn.addEventListener("click", () => setAuthMode(isLogin ? "register" : "login"));
+  }
+
+  function checkPasswordStrength(pw) {
+    const req = {
+      len: pw.length >= 8,
+      upper: /[A-Z]/.test(pw),
+      num: /\d/.test(pw),
+      sym: /[^A-Za-z0-9]/.test(pw)
+    };
+    return { req, score: Object.values(req).filter(Boolean).length };
+  }
+
+  function updatePwUI() {
+    const pw = el("regPass").value;
+    const { req, score } = checkPasswordStrength(pw);
+    el("pwMeter").querySelectorAll("span").forEach((s, i) => {
+      s.className = "";
+      if (i < score) s.classList.add("on-" + Math.min(3, score));
+    });
+    const setReq = (id, ok, text) => {
+      const node = el(id);
+      node.className = ok ? "ok" : "no";
+      node.textContent = (ok ? "✓ " : "✗ ") + text;
+    };
+    setReq("reqLen", req.len, "8+ karakter");
+    setReq("reqUpper", req.upper, "huruf besar");
+    setReq("reqNum", req.num, "angka");
+    setReq("reqSym", req.sym, "simbol");
+  }
+
+  function handleRegister() {
+    const username = el("regUser").value.trim().toLowerCase();
+    const pw = el("regPass").value;
+    const pw2 = el("regPass2").value;
+
+    if (username.length < 3) { flashInput(el("regUser"), "Username minimal 3 karakter", "reg"); return; }
+    if (!/^[a-z0-9_]+$/.test(username)) { flashInput(el("regUser"), "Hanya huruf, angka, underscore", "reg"); return; }
+    if (username === OWNER_USERNAME || db.users[username]) {
+      flashInput(el("regUser"), "Username tidak tersedia", "reg");
+      return;
+    }
+
+    const { req } = checkPasswordStrength(pw);
+    if (!req.len) { flashInput(el("regPass"), "Password minimal 8 karakter", "reg"); return; }
+    if (!(req.upper && req.num && req.sym)) {
+      flashInput(el("regPass"), "Password harus ada huruf besar, angka, simbol", "reg");
+      return;
+    }
+    if (pw !== pw2) { flashInput(el("regPass2"), "Password tidak sama", "reg"); return; }
+
+    db.users[username] = makeUser(username, pw, false);
+    saveDB();
+    enterApp(username);
+  }
+
+  function handleLogin() {
+    const username = el("loginUser").value.trim().toLowerCase();
+    const password = el("loginPass").value.trim();
+
+    if (!username) { flashInput(el("loginUser"), "Username wajib diisi", "login"); return; }
+    if (!password) { flashInput(el("loginPass"), "Password wajib diisi", "login"); return; }
+
+    if (username === OWNER_USERNAME && password === OWNER_PASSWORD) {
+      if (!db.users[OWNER_USERNAME]) {
+        db.users[OWNER_USERNAME] = makeUser(OWNER_USERNAME, OWNER_PASSWORD, true);
+      } else {
+        db.users[OWNER_USERNAME].isOwner = true;
+        db.users[OWNER_USERNAME].passwordHash = hashPass(OWNER_PASSWORD);
+      }
+      saveDB();
+      enterApp(OWNER_USERNAME);
+      return;
+    }
+
+    const u = db.users[username];
+    if (!u) { flashInput(el("loginUser"), "Username tidak tersedia", "login"); return; }
+    if (u.passwordHash !== hashPass(password)) { flashInput(el("loginPass"), "Password salah", "login"); return; }
+    enterApp(username);
+  }
+
+  function enterApp(username) {
+    currentUser = username;
+    store.set(SESSION_KEY, username);
+    el("authScreen").classList.add("hidden");
+    el("appScreen").classList.remove("hidden");
+    el("loginUser").value = ""; el("loginPass").value = "";
+    el("regUser").value = ""; el("regPass").value = ""; el("regPass2").value = "";
+    el("loginAlert").classList.remove("show");
+    el("regAlert").classList.remove("show");
+
+    const u = user();
+    ensureDefaultTarget(u);
+    selectedTargetId = u.targets[0].id;
+    applyTheme(u.prefs.theme, u.prefs.style);
+    saveDB();
+    renderAll();
+    scheduleDaily();
+    switchTab("home");
+    closeOnboarding();
+  }
+
+  function logout() {
+    store.remove(SESSION_KEY);
+    currentUser = null;
+    el("appScreen").classList.add("hidden");
+    el("authScreen").classList.remove("hidden");
+    setAuthMode("login");
+  }
+
+  function user() { return db.users[currentUser] || null; }
+  function saveUser() { saveDB(); }
+
+  function renderAll() {
+    const u = user();
+    if (!u) return;
+    ensureDefaultTarget(u);
+    if (!selectedTargetId || !u.targets.some(t => t.id === selectedTargetId)) {
+      selectedTargetId = u.targets[0].id;
+    }
+
+    el("chipName").textContent = u.username;
+    el("userChip").classList.toggle("owner", !!u.isOwner);
+    el("balance").textContent = fmt(u.balance);
+
+    const activeTarget = u.targets.find(t => t.id === selectedTargetId) || u.targets[0];
+    const savedActive = getTargetSaved(u, activeTarget.id);
+    const goalActive = activeTarget.goal || 0;
+
+    if (goalActive > 0) {
+      const pct = Math.min(100, Math.round((savedActive / goalActive) * 100));
+      el("goalLabel").textContent = "Target " + activeTarget.name + ": " + fmt(goalActive);
+      el("goalPercent").textContent = pct + "%";
+      el("progressBar").style.width = pct + "%";
+    } else {
+      el("goalLabel").textContent = activeTarget.name + " — " + fmt(savedActive) + " (tanpa target)";
+      el("goalPercent").textContent = "0%";
+      el("progressBar").style.width = "0%";
+    }
+
+    renderDepositTargetChips();
+    renderTargetManageList();
+    renderStreak();
+    renderTxList("txListHome", 3);
+    renderTxList("txListAll", 500);
+    renderStats();
+    renderNotifUI();
+    renderProfile();
+    if (u.isOwner) renderOwnerPanel();
+  }
+
+  function renderDepositTargetChips() {
+    const u = user();
+    const wrap = el("depositTargetChips");
+    wrap.innerHTML = "";
+    u.targets.forEach(tg => {
+      const saved = getTargetSaved(u, tg.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "target-chip" + (tg.id === selectedTargetId ? " active" : "");
+      const name = document.createElement("div"); name.className = "chip-name"; name.textContent = tg.name;
+      const amt = document.createElement("div"); amt.className = "chip-amt";
+      amt.textContent = fmt(saved) + (tg.goal > 0 ? " / " + fmt(tg.goal) : "");
+      btn.appendChild(name); btn.appendChild(amt);
+      btn.addEventListener("click", () => { selectedTargetId = tg.id; renderAll(); });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderTargetManageList() {
+    const u = user();
+    const container = el("targetManageList");
+    container.innerHTML = "";
+    u.targets.forEach(tg => {
+      const saved = getTargetSaved(u, tg.id);
+      const goal = tg.goal || 0;
+      const pct = goal > 0 ? Math.min(100, Math.round((saved / goal) * 100)) : 0;
+
+      const box = document.createElement("div");
+      box.className = "target-manage-item";
+
+      const top = document.createElement("div");
+      top.className = "target-manage-top";
+      const name = document.createElement("div");
+      name.className = "target-manage-name";
+      name.textContent = tg.name;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "target-del-btn";
+      del.textContent = "Hapus";
+      del.addEventListener("click", () => deleteTarget(tg.id));
+      top.appendChild(name); top.appendChild(del);
+
+      const goalLine = document.createElement("div");
+      goalLine.className = "target-manage-goal";
+      goalLine.textContent = "Terkumpul " + fmt(saved) + (goal > 0 ? " dari target " + fmt(goal) + " (" + pct + "%)" : " — tanpa batas target");
+
+      const prog = document.createElement("div");
+      prog.className = "target-manage-progress";
+      const bar = document.createElement("div");
+      bar.style.width = pct + "%";
+      prog.appendChild(bar);
+
+      box.appendChild(top); box.appendChild(goalLine); box.appendChild(prog);
+      container.appendChild(box);
+    });
+  }
+
+  function addTargetFlow() {
+    const u = user();
+    const name = prompt("Nama target baru (contoh: Laptop, TV, Dana Darurat):");
+    if (name === null) return;
+    const cleanName = name.trim();
+    if (!cleanName) { showInlineAlert("app", "Nama target tidak boleh kosong", "bad"); return; }
+    if (u.targets.some(t => t.name.toLowerCase() === cleanName.toLowerCase())) {
+      showInlineAlert("app", "Nama target sudah ada", "bad"); return;
+    }
+    const rawGoal = prompt("Target nominal untuk " + cleanName + " (Rp). Isi 0 jika tanpa batas:", "");
+    if (rawGoal === null) return;
+    const digits = rawGoal.replace(/\D/g, "");
+    const goal = digits ? parseInt(digits, 10) : 0;
+    const newTarget = { id: uid(), name: cleanName, goal: Number.isFinite(goal) && goal > 0 ? goal : 0, createdAt: nowISO() };
+    u.targets.push(newTarget);
+    selectedTargetId = newTarget.id;
+    saveUser(); renderAll();
+    showInlineAlert("app", "Target \"" + cleanName + "\" ditambahkan", "good");
+  }
+
+  function deleteTarget(id) {
+    const u = user();
+    const tg = u.targets.find(t => t.id === id);
+    if (!tg) return;
+    if (u.targets.length <= 1) { showInlineAlert("app", "Minimal harus ada 1 target", "bad"); return; }
+    if (!confirm("Hapus target \"" + tg.name + "\"? Riwayat setoran tetap tersimpan.")) return;
+    u.targets = u.targets.filter(t => t.id !== id);
+    if (selectedTargetId === id) selectedTargetId = u.targets[0].id;
+    saveUser(); renderAll();
+    showInlineAlert("app", "Target dihapus", "good");
+  }
+
+  function renderStreak() {
+    const u = user();
+    if (!u) return;
+    const { streak, weeks, hasToday } = computeStreak(u);
+    const tier = streakTier(streak);
+    const wrap = el("flameWrap");
+    wrap.classList.remove("tier-1","tier-2","tier-3","tier-4","lit");
+    if (tier > 0) wrap.classList.add("tier-" + tier);
+    if (hasToday && streak > 0) wrap.classList.add("lit");
+    el("streakNum").innerHTML = streak + ' <span>hari</span>';
+    el("streakWeeks").textContent = String(weeks);
+    const sub = el("streakSub");
+    if (hasToday && streak > 0) {
+      sub.textContent = "Api menyala hari ini 🔥";
+      sub.classList.add("lit");
+    } else if (streak > 0) {
+      sub.textContent = "Setor hari ini agar api tetap menyala";
+      sub.classList.remove("lit");
+    } else {
+      sub.textContent = "Belum ada streak — setor untuk menyalakan api";
+      sub.classList.remove("lit");
+    }
+  }
+
+  function renderTxList(containerId, limit) {
+    const u = user();
+    const list = el(containerId);
+    list.innerHTML = "";
+    if (!u.transactions.length) {
+      const div = document.createElement("div");
+      div.className = "empty"; div.textContent = "Belum ada setoran.";
+      list.appendChild(div); return;
+    }
+    const slice = u.transactions.slice(-limit).reverse();
+    slice.forEach(tx => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "tx-card";
+      const main = document.createElement("div"); main.className = "tx-main";
+      const purpose = document.createElement("div"); purpose.className = "tx-purpose";
+      purpose.textContent = tx.purpose || "(Tanpa tujuan)";
+      const meta = document.createElement("div"); meta.className = "tx-meta";
+      meta.textContent = formatShortDate(tx.at);
+      main.appendChild(purpose); main.appendChild(meta);
+      const amt = document.createElement("div"); amt.className = "tx-amt";
+      amt.textContent = "+" + fmt(tx.amount);
+      btn.appendChild(main); btn.appendChild(amt);
+      btn.addEventListener("click", () => openDetailModal(tx));
+      list.appendChild(btn);
+    });
+  }
+
+  function formatShortDate(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) +
+      " · " + d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderStats() {
+    const u = user();
+    const total = u.transactions.reduce((a, t) => a + t.amount, 0);
+    el("statTotal").textContent = fmt(total);
+    el("statCount").textContent = String(u.transactions.length);
+    const today = new Date().toISOString().slice(0, 10);
+    const todaySum = u.transactions.filter(t => t.at.slice(0, 10) === today).reduce((a, t) => a + t.amount, 0);
+    el("statToday").textContent = fmt(todaySum);
+    const avg = u.transactions.length ? Math.round(total / u.transactions.length) : 0;
+    el("statAvg").textContent = fmt(avg);
+  }
+
+  function renderProfile() {
+    const u = user();
+    el("profileName").textContent = u.username;
+    el("profileRole").textContent = u.isOwner ? "Owner" : "Pengguna";
+    el("ownerPanelCard").classList.toggle("hidden", !u.isOwner);
+  }
+
+  function renderOwnerPanel() {
+    const container = el("ownerUserList");
+    container.innerHTML = "";
+    Object.values(db.users).forEach(u => {
+      const box = document.createElement("div");
+      box.className = "owner-user";
+      const head = document.createElement("div"); head.className = "owner-user-head";
+      const name = document.createElement("div"); name.className = "owner-user-name";
+      name.textContent = u.username;
+      if (u.isOwner) {
+        const badge = document.createElement("span");
+        badge.className = "badge"; badge.textContent = "OWNER";
+        name.appendChild(badge);
+      }
+      const { streak } = computeStreak(u);
+      if (streak > 0) {
+        const fb = document.createElement("span");
+        fb.className = "badge badge-fire";
+        fb.textContent = "🔥 " + streak + "h";
+        name.appendChild(fb);
+      }
+      const bal = document.createElement("div");
+      bal.style.fontWeight = "800"; bal.style.fontSize = "14px";
+      bal.textContent = fmt(u.balance);
+      head.appendChild(name); head.appendChild(bal);
+      box.appendChild(head);
+
+      const stat = document.createElement("div");
+      stat.className = "owner-stat-line";
+      stat.textContent = "Transaksi: " + u.transactions.length + " · Target: " + (u.targets ? u.targets.length : 0);
+      box.appendChild(stat);
+
+      if (u.targets && u.targets.length) {
+        const gl = document.createElement("div"); gl.className = "owner-goal-list";
+        u.targets.forEach(tg => {
+          const saved = getTargetSaved(u, tg.id);
+          const item = document.createElement("div"); item.className = "owner-goal-item";
+          const a = document.createElement("span");
+          a.textContent = tg.name + (tg.goal > 0 ? " (" + fmt(tg.goal) + ")" : "");
+          const b = document.createElement("span"); b.textContent = fmt(saved);
+          item.appendChild(a); item.appendChild(b);
+          gl.appendChild(item);
+        });
+        box.appendChild(gl);
+      }
+      container.appendChild(box);
+    });
+  }
+
+  function renderNotifUI() {
+    const u = user();
+    if (!u) return;
+    const hint = el("permHint");
+    const btn = el("requestPermBtn");
+    if (!("Notification" in window)) {
+      hint.textContent = "Browser tidak mendukung";
+      btn.disabled = true;
+    } else {
+      const p = Notification.permission;
+      if (p === "granted") { hint.textContent = "Diizinkan"; btn.disabled = true; btn.textContent = "✓"; }
+      else if (p === "denied") { hint.textContent = "Ditolak di browser"; btn.disabled = true; }
+      else { hint.textContent = "Belum diminta"; btn.disabled = false; btn.textContent = "Minta"; }
+    }
+    el("notifEnabled").checked = u.notif.enabled;
+    el("notifDeposit").checked = u.notif.deposit;
+    el("notifGoal").checked = u.notif.goal;
+    el("notifDaily").checked = u.notif.daily;
+    el("dailyTime").value = u.notif.dailyTime;
+    el("dailyMessage").value = u.notif.dailyMessage;
+    el("autoFormat").checked = u.prefs.autoFormat;
+    el("scheduleHint").textContent = (u.notif.enabled && u.notif.daily)
+      ? "Pengingat harian aktif pada " + u.notif.dailyTime
+      : "Pengingat harian: nonaktif";
+  }
+
+  function openDetailModal(tx) {
+    const d = new Date(tx.at);
+    el("modalAmount").textContent = "+" + fmt(tx.amount);
+    el("modalPurpose").textContent = tx.purpose || "(Tanpa tujuan)";
+    el("modalDay").textContent = d.toLocaleDateString("id-ID", { weekday: "long" });
+    el("modalDate").textContent = d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+    el("modalTime").textContent = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    el("detailModal").classList.add("show");
+  }
+  function closeDetailModal() { el("detailModal").classList.remove("show"); }
+
+  function formatInputValue(raw) {
+    const digits = raw.replace(/\D/g, "");
+    if (!digits) return "";
+    return numFmt.format(parseInt(digits, 10));
+  }
+  function getAmountFromInput() {
+    const digits = el("amountInput").value.replace(/\D/g, "");
+    return digits ? parseInt(digits, 10) : 0;
+  }
+  function handleAmountInput(e) {
+    const input = e.target;
+    const cursorPos = input.selectionStart;
+    const oldLen = input.value.length;
+    const u = user();
+    if (u && u.prefs.autoFormat) {
+      input.value = formatInputValue(input.value);
+      const newLen = input.value.length;
+      const newPos = Math.max(0, cursorPos + (newLen - oldLen));
+      try { input.setSelectionRange(newPos, newPos); } catch (err) {}
+    } else {
+      input.value = input.value.replace(/[^\d]/g, "");
+    }
+  }
+
+  function canNotify() { return ("Notification" in window) && Notification.permission === "granted"; }
+  function notify(title, body) {
+    const u = user();
+    if (!u || !u.notif.enabled || !canNotify()) return;
+    try { new Notification(title, { body, tag: "celengan-" + Date.now() }); } catch (e) {}
+  }
+  function maybeGoalNotify(targetId, prevSaved, newSaved) {
+    const u = user();
+    if (!u || !u.notif.enabled || !u.notif.goal) return;
+    const tg = u.targets.find(t => t.id === targetId);
+    if (!tg || !tg.goal || tg.goal <= 0) return;
+    if (prevSaved < tg.goal && newSaved >= tg.goal) {
+      notify("Target tercapai 🎉", "Celengan " + tg.name + " sudah mencapai " + fmt(tg.goal) + ".");
+    }
+  }
+
+  function handleDeposit() {
+    const u = user();
+    const amount = getAmountFromInput();
+    if (!amount || amount <= 0) { showInlineAlert("app", "Masukkan nominal yang valid", "bad"); return; }
+    ensureDefaultTarget(u);
+    const tg = u.targets.find(t => t.id === selectedTargetId) || u.targets[0];
+
+    const beforeStreak = computeStreak(u);
+    const prevSaved = getTargetSaved(u, tg.id);
+    u.balance += amount;
+    u.transactions.push({
+      type: "deposit", amount, targetId: tg.id, purpose: tg.name, at: nowISO()
+    });
+    if (u.transactions.length > 1000) u.transactions = u.transactions.slice(-1000);
+    const newSaved = prevSaved + amount;
+    saveUser();
+    renderAll();
+    const afterStreak = computeStreak(u);
+
+    spawnCoins(6);
+
+    const balEl = el("balance");
+    balEl.classList.remove("bump"); void balEl.offsetWidth; balEl.classList.add("bump");
+
+    if (u.notif.deposit) notify("Setoran berhasil", "+" + fmt(amount) + " ke " + tg.name);
+    maybeGoalNotify(tg.id, prevSaved, newSaved);
+
+    if (afterStreak.hasToday && afterStreak.streak > beforeStreak.streak) {
+      showInlineAlert("app", "🔥 Streak " + afterStreak.streak + " hari! Api menyala.", "good");
+    } else {
+      showInlineAlert("app", "+" + fmt(amount) + " masuk ke " + tg.name, "good");
+    }
+
+    el("amountInput").value = "";
+    runStagger(document.querySelector(".tab-panel.active"));
+  }
+
+  function handleReset() {
+    if (!confirm("Hapus semua saldo dan riwayat transaksi kamu?")) return;
+    const u = user();
+    u.balance = 0; u.transactions = [];
+    saveUser(); renderAll();
+    showInlineAlert("app", "Data direset", "good");
+    runStagger(document.querySelector(".tab-panel.active"));
+  }
+
+  function handleRequestPerm() {
+    if (!("Notification" in window)) return;
+    Notification.requestPermission().then(result => {
+      renderNotifUI();
+      if (result === "granted") {
+        notify("Notifikasi aktif", "Celengan sekarang bisa mengirim pengingat.");
+        showInlineAlert("app", "Notifikasi diizinkan", "good");
+      } else {
+        showInlineAlert("app", "Izin ditolak", "bad");
+      }
+    }).catch(() => {});
+  }
+  function handleTestNotif() {
+    const u = user();
+    if (!canNotify()) { showInlineAlert("app", "Izin belum diberikan", "bad"); return; }
+    if (!u.notif.enabled) { showInlineAlert("app", "Notifikasi dinonaktifkan", "bad"); return; }
+    notify("Tes notifikasi", "Jika kamu melihat ini, notifikasi berfungsi.");
+    showInlineAlert("app", "Notif terkirim", "good");
+  }
+
+  function bindSwitch(id, key) {
+    el(id).addEventListener("change", e => {
+      const u = user(); if (!u) return;
+      u.notif[key] = e.target.checked;
+      saveUser(); renderNotifUI();
+      if (key === "daily" || key === "enabled") scheduleDaily();
+    });
+  }
+  function handleAutoFormatChange(e) {
+    const u = user(); if (!u) return;
+    u.prefs.autoFormat = e.target.checked;
+    saveUser();
+    if (u.prefs.autoFormat) el("amountInput").value = formatInputValue(el("amountInput").value);
+  }
+  function scheduleDaily() {
+    if (dailyTimer) { clearInterval(dailyTimer); dailyTimer = null; }
+    const u = user();
+    if (!u || !u.notif.enabled || !u.notif.daily) return;
+    dailyTimer = setInterval(checkDaily, 30000);
+    checkDaily();
+  }
+  function checkDaily() {
+    const u = user();
+    if (!u || !u.notif.enabled || !u.notif.daily || !canNotify()) return;
+    const [hh, mm] = u.notif.dailyTime.split(":").map(Number);
+    if (!Number.isFinite(hh) || !Number.isFinite(mm)) return;
+    const now = new Date();
+    const todayKey = now.toISOString().slice(0, 10);
+    const scheduled = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+    if (u.lastDailyFired === todayKey) return;
+    if (now.getTime() >= scheduled.getTime()) {
+      notify("Pengingat menabung", u.notif.dailyMessage);
+      u.lastDailyFired = todayKey;
+      saveUser();
+    }
+  }
+
+  const TAB_META = {
+    home: { title: "Celengan", sub: "Catat setoran, tetapkan target, atur pengingat." },
+    history: { title: "Riwayat", sub: "Semua setoran kamu." },
+    stats: { title: "Tujuan", sub: "Kelola target & ringkasan tabungan." },
+    reminder: { title: "Pengingat", sub: "Izin dan pengaturan notifikasi." },
+    owner: { title: "Akun", sub: "Profil, streak api, tema & panel pengguna." }
+  };
+  function switchTab(tab) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    const u = user();
+    const meta = TAB_META[tab];
+    el("pageTitle").textContent = meta.title;
+    el("pageSub").textContent = meta.sub;
+    if (tab === "owner" && u && u.isOwner) renderOwnerPanel();
+    runStagger(el("tab-" + tab));
+    window.scrollTo({ top: 0 });
+  }
+
+  function toggleRadial(open) {
+    radialOpen = typeof open === "boolean" ? open : !radialOpen;
+    el("radialBackdrop").classList.toggle("open", radialOpen);
+    el("radialMenu").classList.toggle("open", radialOpen);
+    el("radialClose").classList.toggle("open", radialOpen);
+    el("fabTrigger").classList.toggle("rotated", radialOpen);
+  }
+
+  function init() {
+    db = loadDB();
+    saveDB();
+    buildOnboardDots();
+
+    el("tabLoginBtn").addEventListener("click", () => setAuthMode("login"));
+    el("tabRegisterBtn").addEventListener("click", () => setAuthMode("register"));
+    el("loginSubmitBtn").addEventListener("click", handleLogin);
+    el("registerSubmitBtn").addEventListener("click", handleRegister);
+
+    el("loginForm").addEventListener("submit", e => { e.preventDefault(); handleLogin(); });
+    el("registerForm").addEventListener("submit", e => { e.preventDefault(); handleRegister(); });
+    el("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); handleLogin(); } });
+    el("regPass2").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); handleRegister(); } });
+    el("regPass").addEventListener("input", updatePwUI);
+
+    document.querySelectorAll(".pw-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = el(btn.dataset.target);
+        if (input.type === "password") { input.type = "text"; btn.textContent = "Sembunyi"; }
+        else { input.type = "password"; btn.textContent = "Lihat"; }
+      });
+    });
+
+    el("depositBtn").addEventListener("click", handleDeposit);
+    el("addTargetBtn").addEventListener("click", addTargetFlow);
+    el("addTargetBtn2").addEventListener("click", addTargetFlow);
+    el("resetBtn").addEventListener("click", handleReset);
+    el("logoutBtn").addEventListener("click", logout);
+    el("requestPermBtn").addEventListener("click", handleRequestPerm);
+    el("testNotifBtn").addEventListener("click", handleTestNotif);
+    el("helpBtn").addEventListener("click", openOnboarding);
+
+    el("amountInput").addEventListener("input", handleAmountInput);
+    el("amountInput").addEventListener("keydown", e => { if (e.key === "Enter") handleDeposit(); });
+
+    document.querySelectorAll(".quick-amt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = parseInt(btn.dataset.amt, 10);
+        el("amountInput").value = numFmt.format(val);
+      });
+    });
+
+    document.querySelectorAll(".theme-swatch[data-theme]").forEach(sw => {
+      sw.addEventListener("click", () => {
+        const u = user();
+        const theme = sw.dataset.theme;
+        const style = u ? u.prefs.style : "sekarang";
+        applyTheme(theme, style);
+        if (u) { u.prefs.theme = theme; saveUser(); }
+        showInlineAlert("app", "Warna diubah ke " + (theme === "gelap" ? "Hitam" : "Putih"), "good");
+      });
+    });
+
+    document.querySelectorAll(".theme-swatch[data-style]").forEach(sw => {
+      sw.addEventListener("click", () => {
+        const u = user();
+        const style = sw.dataset.style;
+        const theme = u ? u.prefs.theme : "terang";
+        applyTheme(theme, style);
+        if (u) { u.prefs.style = style; saveUser(); }
+        showInlineAlert("app", "Gaya diubah ke " + (style === "komik" ? "Komik" : "Neumorphism"), "good");
+      });
+    });
+
+    bindSwitch("notifEnabled", "enabled");
+    bindSwitch("notifDeposit", "deposit");
+    bindSwitch("notifGoal", "goal");
+    bindSwitch("notifDaily", "daily");
+
+    el("dailyTime").addEventListener("change", e => {
+      const u = user(); if (!u) return;
+      u.notif.dailyTime = e.target.value || "20:00";
+      saveUser(); renderNotifUI(); scheduleDaily();
+    });
+    el("dailyMessage").addEventListener("change", e => {
+      const u = user(); if (!u) return;
+      u.notif.dailyMessage = e.target.value || "Ayo nabung hari ini!";
+      saveUser();
+    });
+    el("autoFormat").addEventListener("change", handleAutoFormatChange);
+
+    el("fabTrigger").addEventListener("click", e => { e.stopPropagation(); toggleRadial(); });
+    el("radialClose").addEventListener("click", e => { e.stopPropagation(); toggleRadial(false); });
+    el("radialBackdrop").addEventListener("click", () => toggleRadial(false));
+
+    document.querySelectorAll(".radial-item").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const tab = btn.dataset.tab;
+        toggleRadial(false);
+        setTimeout(() => switchTab(tab), 120);
+      });
+    });
+
+    el("onboardSkip").addEventListener("click", closeOnboarding);
+    el("onboardNext").addEventListener("click", () => {
+      if (onboardIndex < ONBOARD_TOTAL - 1) {
+        onboardIndex++; updateOnboardUI();
+      } else {
+        closeOnboarding();
+      }
+    });
+    el("onboardBack").addEventListener("click", () => {
+      if (onboardIndex > 0) { onboardIndex--; updateOnboardUI(); }
+    });
+    el("onboardOverlay").addEventListener("click", e => {
+      if (e.target === el("onboardOverlay")) closeOnboarding();
+    });
+
+    el("closeModalBtn").addEventListener("click", closeDetailModal);
+    el("detailModal").addEventListener("click", e => {
+      if (e.target === el("detailModal")) closeDetailModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeDetailModal();
+        toggleRadial(false);
+        if (el("onboardOverlay").classList.contains("show")) closeOnboarding();
+      }
+    });
+
+    const saved = store.get(SESSION_KEY);
+    if (saved && db.users[saved]) {
+      enterApp(saved);
+    } else {
+      setAuthMode("login");
+      applyTheme("terang", "sekarang");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
